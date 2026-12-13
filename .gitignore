@@ -1,0 +1,29 @@
+# dependências e build
+node_modules/
+dist/
+build/
+*.tsbuildinfo
+
+# segredos e configuração local
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# dados (SQLite) e backups
+server/data/
+data/
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.zip
+
+# sistema / editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.claude/
+*.log

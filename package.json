@@ -1,0 +1,17 @@
+{
+  "name": "escritorio-virtual-ia",
+  "private": true,
+  "version": "0.4.2",
+  "description": "Escritório Virtual de IA — um escritório 3D onde seus agentes de IA aparecem trabalhando em tempo real",
+  "license": "MIT",
+  "scripts": {
+    "setup": "npm --prefix server install && npm --prefix client install",
+    "build": "npm --prefix client run build",
+    "start": "npm --prefix server start",
+    "demo": "npm run build && npm start",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "test": "npm --prefix server test && npm --prefix client run typecheck"
+  },
+  "type": "module"
+}

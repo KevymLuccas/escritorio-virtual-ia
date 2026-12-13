@@ -1,0 +1,11 @@
+services:
+  office:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8787:8787"   # só a própria máquina alcança: publique pelo proxy reverso (HTTPS)
+    env_file: .env               # ADMIN_PASSWORD obrigatório em produção
+    volumes:
+      - office-data:/data        # banco + chave de cifragem (faça backup)
+volumes:
+  office-data:
