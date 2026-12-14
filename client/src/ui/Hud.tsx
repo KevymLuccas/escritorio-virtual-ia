@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useGame, type Panel } from '../game/store.ts';
+import { Icon } from './icons.tsx';
 
 function Clock() {
   const [now, setNow] = useState(() => new Date());
@@ -39,19 +40,23 @@ export function Hud() {
   // alertas reais: servidor sem senha + agentes com falha de conexão
   const alerts = (session && !session.authRequired ? 1 : 0) + agents.filter((a) => !a.health.ok || a.status === 'problem').length;
   const toggle = (p: Panel) => setPanel(panel === p ? null : p);
+  const demo = agents.some((a) => a.connection.provider === 'demo');
 
   return (
     <>
       <div className="hud-top">
         <span />
         <div className="hud-stats">
-          <div className="chip" title="Agentes conectados">🧑‍💻 <b>{agents.length}</b></div>
-          <div className="chip hide-sm" title="Produtividade média dos agentes ativos">⚡ <b>{productivity}%</b></div>
-          <div className="chip hide-sm" title="Relógio">🕒 <b><Clock /></b></div>
-          <button className="chip btn" onClick={() => setBell(!bell)} title="Notificações">
-            🔔{notifications.length > 0 && <small>{notifications.length}</small>}
+          {demo && (
+            <span className="demo-badge" title="Equipe fictícia com tarefas e respostas roteirizadas. Nenhuma IA real está conectada.">Modo demonstração</span>
+          )}
+          <div className="hud-item" title="Agentes conectados"><Icon name="users" size={15} /><b>{agents.length}</b></div>
+          <div className="hud-item hide-sm" title="Produtividade média dos agentes ativos"><Icon name="gauge" size={15} /><b>{productivity}%</b></div>
+          <div className="hud-item hide-sm" title="Relógio"><Icon name="clock" size={15} /><b><Clock /></b></div>
+          <button className={`hud-item btn-bell ${bell ? 'on' : ''}`} onClick={() => setBell(!bell)} title="Notificações" aria-label="Notificações">
+            <Icon name="bell" size={15} />{notifications.length > 0 && <small>{notifications.length}</small>}
           </button>
-          <span className={`dot ${online ? 'on' : 'off'}`} title={online ? 'Tempo real conectado' : 'Reconectando…'} />
+          <span className="hud-item" title={online ? 'Tempo real conectado' : 'Reconectando…'}><span className={`dot ${online ? 'on' : 'off'}`} /></span>
         </div>
       </div>
 
@@ -67,17 +72,17 @@ export function Hud() {
         </div>
       )}
 
-      {!admin && <div className="viewer-badge">👁 Modo visitante — somente visualização</div>}
+      {!admin && <div className="viewer-badge"><Icon name="eye" size={14} />Modo visitante · somente visualização</div>}
 
       <nav className="dock">
-        <button className={activityOpen ? 'on' : ''} onClick={() => useGame.setState({ activityOpen: !activityOpen })}><span>📡</span>Atividade</button>
+        <button className={activityOpen ? 'on' : ''} onClick={() => useGame.setState({ activityOpen: !activityOpen })}><Icon name="activity" size={18} />Atividade</button>
         {admin && (
           <button className={panel === 'security' ? 'on' : ''} onClick={() => toggle('security')}>
-            <span>🛡️</span>Segurança{alerts > 0 && <em>{alerts}</em>}
+            <Icon name="shield" size={18} />Segurança{alerts > 0 && <em>{alerts}</em>}
           </button>
         )}
-        <button className={panel === 'talks' ? 'on' : ''} onClick={() => toggle('talks')}><span>💬</span>Conversas</button>
-        <button className={panel === 'settings' ? 'on' : ''} onClick={() => toggle('settings')}><span>⚙️</span>Ajustes</button>
+        <button className={panel === 'talks' ? 'on' : ''} onClick={() => toggle('talks')}><Icon name="message" size={18} />Conversas</button>
+        <button className={panel === 'settings' ? 'on' : ''} onClick={() => toggle('settings')}><Icon name="sliders" size={18} />Ajustes</button>
       </nav>
 
       {agents.length === 0 && !panel && (

@@ -1,14 +1,15 @@
 import type { ReactNode } from 'react';
 import type { Appearance } from '../../../shared/types.ts';
+import { Icon, type IconName } from './icons.tsx';
 
 export function Panel({ title, icon, onClose, children, wide, side = 'center', footer }: {
-  title: string; icon?: string; onClose: () => void; children: ReactNode; wide?: boolean; side?: 'center' | 'right' | 'left'; footer?: ReactNode;
+  title: string; icon?: IconName; onClose: () => void; children: ReactNode; wide?: boolean; side?: 'center' | 'right' | 'left'; footer?: ReactNode;
 }) {
   return (
     <div className={`panel panel-${side} ${wide ? 'wide' : ''}`} role="dialog" aria-label={title}>
       <header className="panel-head">
-        <h2>{icon && <span className="ico">{icon}</span>}{title}</h2>
-        <button className="x" onClick={onClose} aria-label="Fechar">✕</button>
+        <h2>{icon && <Icon name={icon} size={16} className="ico" />}{title}</h2>
+        <button className="x" onClick={onClose} aria-label="Fechar"><Icon name="x" size={14} /></button>
       </header>
       <div className="panel-body">{children}</div>
       {footer && <footer className="panel-foot">{footer}</footer>}

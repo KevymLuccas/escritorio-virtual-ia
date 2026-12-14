@@ -3,8 +3,10 @@ import type { ChatMessage, Conversation } from '../../../shared/types.ts';
 import { api } from '../game/api.ts';
 import { useGame } from '../game/store.ts';
 import { Panel, fmtTime } from './common.tsx';
+import { Icon, type IconName } from './icons.tsx';
 
-const KIND = { user: '🧑 Com você', agents: '💬 Entre agentes', meeting: '👥 Reunião' };
+const KIND = { user: 'Com você', agents: 'Entre agentes', meeting: 'Reunião' };
+const KIND_ICON: Record<Conversation['kind'], IconName> = { user: 'user', agents: 'message', meeting: 'users' };
 
 export function TalksPanel() {
   const office = useGame((s) => s.office)!;
@@ -51,17 +53,17 @@ export function TalksPanel() {
 
   const conv = conversations.find((c) => c.id === openId);
   return (
-    <Panel title="Conversas e reuniões" icon="💬" wide onClose={() => setPanel(null)}>
+    <Panel title="Conversas e reuniões" icon="message" wide onClose={() => setPanel(null)}>
       {openId ? (
         <div className="chat tall">
-          <div className="row"><button className="btn sm" onClick={() => setOpenId(null)}>← Voltar</button><b>{conv?.title ?? 'Conversa'}</b>{conv?.active && <span className="pill on">ao vivo</span>}</div>
+          <div className="row"><button className="btn sm" onClick={() => setOpenId(null)}><Icon name="back" size={14} />Voltar</button><b>{conv?.title ?? 'Conversa'}</b>{conv?.active && <span className="live">ao vivo</span>}</div>
+          {messages.some((m) => m.simulated) && <p className="muted small">Falas roteirizadas do modo demonstração.</p>}
           <div className="chat-log">
             {messages.length === 0 && <p className="muted">{conv?.active ? 'Aguardando as primeiras falas…' : 'Sem mensagens.'}</p>}
             {messages.map((m) => (
               <div key={m.id} className={`msg ${m.from === 'user' ? 'me' : ''}`}>
-                <div className="msg-from">{m.fromName}</div>
+                <div className="msg-from">{m.fromName}<time>{new Date(m.ts).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</time></div>
                 <div className="msg-body">{m.text}</div>
-                {m.simulated && <span className="sim">simulação</span>}
               </div>
             ))}
             <div ref={end} />
@@ -87,9 +89,9 @@ export function TalksPanel() {
           {conversations.length === 0 && <p className="muted">Nenhuma conversa registrada ainda.</p>}
           {conversations.map((c) => (
             <button key={c.id} className="row-item click" onClick={() => setOpenId(c.id)}>
-              <span>{c.kind === 'meeting' ? '👥' : c.kind === 'agents' ? '💬' : '🧑'}</span>
-              <div><b>{c.title}</b><div className="muted small">{KIND[c.kind]} · {c.participants.map((p) => agentsMap[p]?.name).filter(Boolean).join(', ')}</div>
-                <time>{fmtTime(c.startedAt)}{c.active ? ' · ao vivo' : ''}</time></div>
+              <Icon name={KIND_ICON[c.kind]} size={16} className="row-ico" />
+              <div><b>{c.title}</b><div className="muted small">{KIND[c.kind]} · {c.participants.map((p) => agentsMap[p]?.name).filter(Boolean).join(', ')}</div></div>
+              <span className="row-meta">{c.active ? <span className="live">ao vivo</span> : <time>{fmtTime(c.startedAt)}</time>}</span>
             </button>
           ))}
         </div>

@@ -4,6 +4,7 @@ import { TEMPLATES, type OfficeTemplate } from '../../../shared/defaultLayout.ts
 import { api, setToken } from '../game/api.ts';
 import { useGame } from '../game/store.ts';
 import { Field, Panel, Tabs, imageToDataUrl } from './common.tsx';
+import { Icon } from './icons.tsx';
 import { IntegrationTab } from './IntegrationTab.tsx';
 
 type Tab = 'office' | 'integration' | 'brand' | 'ops' | 'offices' | 'share' | 'view';
@@ -86,14 +87,14 @@ export function SettingsPanel() {
     : [['view', 'Visual']];
 
   return (
-    <Panel title="Ajustes" icon="⚙️" wide onClose={() => setPanel(null)}>
+    <Panel title="Ajustes" icon="sliders" wide onClose={() => setPanel(null)}>
       <Tabs value={tab} onChange={setTab} items={items} />
       {tab === 'office' && (
         <div className="stack">
           <p className="muted">Gerencie quem trabalha aqui e como é o espaço.</p>
-          <button className="btn primary" onClick={() => setTab('integration')}>📡 Ligar agentes que já existem (reportam atividade)</button>
-          <button className="btn" onClick={() => useGame.setState({ editingAgent: null, panel: 'hire' })}>🔌 Cadastrar agente manualmente (API, Ollama, webhook)</button>
-          <button className="btn" onClick={() => setPanel('build')}>🏗️ Editar salas, móveis e decoração</button>
+          <button className="btn primary" onClick={() => setTab('integration')}><Icon name="link" size={15} />Ligar agentes que já existem (reportam atividade)</button>
+          <button className="btn" onClick={() => useGame.setState({ editingAgent: null, panel: 'hire' })}><Icon name="plug" size={15} />Cadastrar agente manualmente (API, Ollama, webhook)</button>
+          <button className="btn" onClick={() => setPanel('build')}><Icon name="layout" size={15} />Editar salas, móveis e decoração</button>
           <Field label="Trocar o espaço por um modelo pronto">
             <div className="pills">
               {(Object.keys(TEMPLATES) as OfficeTemplate[]).map((t) => (
@@ -139,7 +140,7 @@ export function SettingsPanel() {
       )}
       {tab === 'ops' && (
         <div className="stack">
-          <button className="btn" onClick={() => setPanel('news')}>📰 Abrir a redação (pautas, matérias e publicação)</button>
+          <button className="btn" onClick={() => setPanel('news')}><Icon name="newspaper" size={15} />Abrir a redação (pautas, matérias e publicação)</button>
           <label className="check"><input type="checkbox" checked={settings.requireApproval} onChange={(e) => setSettings({ ...settings, requireApproval: e.target.checked })} /> Exigir aprovação humana antes de publicar</label>
           <label className="check"><input type="checkbox" checked={settings.autoPipeline} onChange={(e) => setSettings({ ...settings, autoPipeline: e.target.checked })} /> Redação autônoma: buscar pautas sozinha</label>
           <Field label="Intervalo entre pautas automáticas (minutos)">

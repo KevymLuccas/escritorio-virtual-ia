@@ -7,6 +7,7 @@ import { api } from '../game/api.ts';
 import { useGame } from '../game/store.ts';
 import { Character, DEFAULT_APPEARANCE, type Pose } from '../scene/Character.tsx';
 import { Field, Panel, appearanceFromPhoto, fmtMoney, imageToDataUrl } from './common.tsx';
+import { Icon } from './icons.tsx';
 
 const PROVIDERS: { id: ProviderKind; label: string; help: string; model: string; needsUrl: boolean; needsKey: boolean }[] = [
   { id: 'external', label: 'Agente externo — reporta a própria atividade', help: 'O agente já trabalha em outro sistema e envia eventos para o escritório (Ajustes → Integração). Use o mesmo nome que ele envia.', model: '', needsUrl: false, needsKey: false },
@@ -14,7 +15,7 @@ const PROVIDERS: { id: ProviderKind; label: string; help: string; model: string;
   { id: 'anthropic', label: 'Anthropic (Claude)', help: 'Usa a API da Anthropic direto. Precisa de uma chave de API.', model: 'claude-sonnet-5-5', needsUrl: false, needsKey: true },
   { id: 'openai', label: 'OpenAI-compatível', help: 'OpenAI, OpenRouter, Groq, LM Studio… Informe a URL base se não for a OpenAI.', model: 'gpt-4o-mini', needsUrl: false, needsKey: true },
   { id: 'ollama', label: 'Ollama (local)', help: 'Modelo rodando no seu computador. Padrão: http://localhost:11434', model: 'llama3.1', needsUrl: false, needsKey: false },
-  { id: 'demo', label: 'Demonstração (sem IA)', help: 'Respostas roteirizadas, marcadas como SIMULAÇÃO. Serve só para testar o escritório.', model: '', needsUrl: false, needsKey: false },
+  { id: 'demo', label: 'Demonstração (sem IA)', help: 'Respostas roteirizadas, sinalizadas como demonstração. Serve só para testar o escritório.', model: '', needsUrl: false, needsKey: false },
 ];
 
 const SKINS = ['#f6d7c3', '#e0ac69', '#c68642', '#8d5524', '#5c3a21'];
@@ -110,7 +111,7 @@ export function HireWizard() {
   };
 
   return (
-    <Panel title={existing ? `Editar ${existing.name}` : 'Conectar agente'} icon="🔌" wide onClose={() => setPanel(null)}
+    <Panel title={existing ? `Editar ${existing.name}` : 'Conectar agente'} icon="plug" wide onClose={() => setPanel(null)}
       footer={<>
         {blocked ? <span className="bad">{blocked}</span> : <span />}
         <button className="btn primary" disabled={busy || !!blocked} onClick={submit}>{busy ? 'Salvando…' : existing ? 'Salvar alterações' : 'Conectar agente'}</button>
@@ -119,7 +120,7 @@ export function HireWizard() {
         <aside>
           <Preview appearance={f.appearance} accent={office.brand.primary} />
           <label className="photo">
-            {f.photo ? <img src={f.photo} alt="Foto do agente" /> : <span>📷 Enviar foto</span>}
+            {f.photo ? <img src={f.photo} alt="Foto do agente" /> : <span className="photo-empty"><Icon name="camera" size={20} />Enviar foto</span>}
             <input type="file" accept="image/*" hidden onChange={(e) => onPhoto(e.target.files?.[0])} />
           </label>
           {f.photo && <button className="btn sm" onClick={() => appearanceFromPhoto(f.photo!).then(upA)}>Reaproximar da foto</button>}

@@ -93,5 +93,5 @@ atribuem tarefas a agentes `external`.
 ## Modo demonstração
 Com o banco vazio, o servidor cria o escritório padrão e, se `DEMO_AGENTS` não estiver desligado
 (`0`), uma equipe fictícia com provider `demo`. Com `DEMO_ACTIVITY` ligado (padrão), esses agentes
-pegam tarefas roteirizadas com rótulo `[DEMO] ...`, que chegam pelo WebSocket como qualquer
+pegam tarefas roteirizadas (provider `demo`, que a interface sinaliza com um selo único de modo demonstração), que chegam pelo WebSocket como qualquer
 `agent.update`. Publicação em servidor: veja `DEPLOY.md`.

@@ -4,6 +4,21 @@ import { FURNITURE_PRICE, ROOM_PRICE_PER_TILE } from '../../../shared/types.ts';
 import { useGame, type BuildState } from '../game/store.ts';
 import { CATALOG, FLOORS, ROOM_TYPES, uid } from '../game/catalog.ts';
 import { Field, Tabs, fmtMoney } from './common.tsx';
+import { Icon } from './icons.tsx';
+
+/** Pegada do móvel em escala (um quadrado por tile): diz mais que um ícone e não depende de emoji. */
+function Footprint({ w, d }: { w: number; d: number }) {
+  const u = 7, W = w * u, D = d * u;
+  return (
+    <svg className="footprint" width={30} height={22} viewBox={`-1 -1 ${Math.max(W, 28) + 2} ${Math.max(D, 20) + 2}`} aria-hidden>
+      <g transform={`translate(${(Math.max(W, 28) - W) / 2} ${(Math.max(D, 20) - D) / 2})`}>
+        <rect width={W} height={D} rx={1} fill="none" stroke="currentColor" strokeWidth={1.2} />
+        {Array.from({ length: w - 1 }, (_, i) => <line key={`x${i}`} x1={(i + 1) * u} x2={(i + 1) * u} y1={0} y2={D} stroke="currentColor" strokeOpacity={0.35} />)}
+        {Array.from({ length: d - 1 }, (_, i) => <line key={`z${i}`} y1={(i + 1) * u} y2={(i + 1) * u} x1={0} x2={W} stroke="currentColor" strokeOpacity={0.35} />)}
+      </g>
+    </svg>
+  );
+}
 
 type Tab = 'furniture' | 'rooms';
 const SIDE_LABEL: Record<Side, string> = { n: 'Norte', s: 'Sul', w: 'Oeste', e: 'Leste' };
@@ -122,7 +137,7 @@ export function BuildMenu() {
               {(Object.keys(SIDE_LABEL) as Side[]).map((s) => <option key={s} value={s}>{SIDE_LABEL[s]}</option>)}
             </select>
             <input type="range" min={0} max={Math.max(0, L - o.width)} value={o.offset} onChange={(e) => set({ offset: +e.target.value })} title="Posição na parede" />
-            <button className="btn sm" onClick={() => editRoom({ [kind]: selR[kind].filter((_, j) => j !== i) })}>✕</button>
+            <button className="btn sm" aria-label="Remover" onClick={() => editRoom({ [kind]: selR[kind].filter((_, j) => j !== i) })}><Icon name="x" size={13} /></button>
           </div>
         );
       })}
@@ -135,7 +150,7 @@ export function BuildMenu() {
   return (
     <div className="build">
       <div className="build-bar">
-        <strong>🏗️ Modo construção</strong>
+        <strong className="inline-ico"><Icon name="layout" size={15} />Modo construção</strong>
         <button className="btn" onClick={() => setPanel(null)}>Cancelar</button>
         <button className="btn primary" disabled={build.cost > office.stats.money} onClick={saveBuild}>Salvar layout</button>
       </div>
@@ -148,7 +163,7 @@ export function BuildMenu() {
               {(Object.keys(CATALOG) as FurnitureType[]).map((t) => (
                 <button key={t} className={build.placing === t ? 'on' : ''} disabled={FURNITURE_PRICE[t] > affordable}
                   onClick={() => setBuild((b) => ({ ...b, placing: b.placing === t ? null : t, selFurniture: null, selRoom: null }))}>
-                  <span>{CATALOG[t].icon}</span>{CATALOG[t].label}
+                  <Footprint w={CATALOG[t].w} d={CATALOG[t].d} />{CATALOG[t].label}
                 </button>
               ))}
             </div>
@@ -161,7 +176,7 @@ export function BuildMenu() {
           <>
             <div className="catalog">
               {(Object.keys(ROOM_TYPES) as RoomType[]).map((t) => (
-                <button key={t} onClick={() => addRoom(t)}><span>{ROOM_TYPES[t].icon}</span>{ROOM_TYPES[t].label}</button>
+                <button key={t} onClick={() => addRoom(t)}><i className="swatch" style={{ background: ROOM_TYPES[t].light }} />{ROOM_TYPES[t].label}</button>
               ))}
             </div>
             <p className="muted small">Clique no piso de uma sala para editá-la.</p>
@@ -172,7 +187,7 @@ export function BuildMenu() {
       {(selF || build.placing) && (
         <div className="build-sel">
           <b>{CATALOG[(selF?.type ?? build.placing)!].label}</b>
-          <button className="btn sm" onClick={rotate}>⟳ Girar</button>
+          <button className="btn sm" onClick={rotate}><Icon name="rotate" size={13} />Girar</button>
           {selF && <input type="color" value={selF.color ?? office.brand.primary} title="Cor do neon"
             onChange={(e) => setBuild((b) => ({ ...b, draft: { ...b.draft, furniture: b.draft.furniture.map((f) => (f.id === selF.id ? { ...f, color: e.target.value } : f)) } }))} />}
           {selF && <button className="btn sm danger" onClick={removeFurniture}>Remover</button>}
@@ -182,7 +197,7 @@ export function BuildMenu() {
 
       {selR && (
         <div className="room-edit">
-          <header><b>{ROOM_TYPES[selR.type]?.icon} Editar sala</b><button className="x" onClick={() => setBuild((b) => ({ ...b, selRoom: null }))}>✕</button></header>
+          <header><b>Editar sala</b><button className="x" aria-label="Fechar" onClick={() => setBuild((b) => ({ ...b, selRoom: null }))}><Icon name="x" size={14} /></button></header>
           <Field label="Nome"><input value={selR.name} onChange={(e) => editRoom({ name: e.target.value })} maxLength={28} /></Field>
           <div className="grid2">
             <Field label="Tipo">
@@ -203,10 +218,10 @@ export function BuildMenu() {
           </Field>
           <span className="k">Mover paredes (posição)</span>
           <div className="steps">
-            <button className="btn sm" onClick={() => editRoom({ x: selR.x - 1 })}>←</button>
-            <button className="btn sm" onClick={() => editRoom({ z: selR.z - 1 })}>↑</button>
-            <button className="btn sm" onClick={() => editRoom({ z: selR.z + 1 })}>↓</button>
-            <button className="btn sm" onClick={() => editRoom({ x: selR.x + 1 })}>→</button>
+            <button className="btn sm" aria-label="Oeste" onClick={() => editRoom({ x: selR.x - 1 })}><Icon name="left" size={14} /></button>
+            <button className="btn sm" aria-label="Norte" onClick={() => editRoom({ z: selR.z - 1 })}><Icon name="up" size={14} /></button>
+            <button className="btn sm" aria-label="Sul" onClick={() => editRoom({ z: selR.z + 1 })}><Icon name="down" size={14} /></button>
+            <button className="btn sm" aria-label="Leste" onClick={() => editRoom({ x: selR.x + 1 })}><Icon name="right" size={14} /></button>
           </div>
           <span className="k">Tamanho: {selR.w} × {selR.d}</span>
           <div className="steps">

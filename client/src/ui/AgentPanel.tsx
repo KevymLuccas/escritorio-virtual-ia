@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Activity, ChatMessage, Conversation, ConnectionHealth, Memory } from '../../../shared/types.ts';
-import { BOND_ICON, BOND_LABEL, DUTY_LABEL, STATUS_LABEL, bondLevel } from '../../../shared/types.ts';
+import { BOND_LABEL, DUTY_LABEL, STATUS_LABEL, bondLevel } from '../../../shared/types.ts';
 import { api } from '../game/api.ts';
 import { useGame } from '../game/store.ts';
-import { STATUS_COLOR, STATUS_ICON } from '../scene/Agents.tsx';
+import { Icon, STATUS_ICON, statusTone, type IconName } from './icons.tsx';
 import { Meter, Panel, Tabs, fmtTime } from './common.tsx';
 
 type Tab = 'info' | 'chat' | 'memory' | 'history' | 'talks' | 'config';
 interface Detail { memories: Memory[]; activities: Activity[]; conversations: Conversation[] }
 
-const MOOD = { happy: '😄 Feliz', focused: '🎯 Focado', neutral: '🙂 Neutro', tired: '😮‍💨 Cansado', stressed: '😣 Estressado' };
+const MOOD = { happy: 'Feliz', focused: 'Focado', neutral: 'Neutro', tired: 'Cansado', stressed: 'Estressado' };
+const CONV_ICON: Record<Conversation['kind'], IconName> = { user: 'user', agents: 'message', meeting: 'users' };
 const PROVIDER = { anthropic: 'Anthropic (Claude)', openai: 'OpenAI-compatível', ollama: 'Ollama local', webhook: 'Webhook (agente externo)', external: 'Agente externo (reporta atividade)', demo: 'Demonstração' };
 
 export function AgentPanel() {
@@ -40,7 +41,7 @@ export function AgentPanel() {
 
   if (!agent) return null;
   const room = office.layout.rooms.find((r) => r.id === agent.department);
-  const color = STATUS_COLOR[agent.status];
+  const tone = statusTone(agent.status);
 
   const send = async () => {
     const t = text.trim();
@@ -53,7 +54,7 @@ export function AgentPanel() {
       setChat((c) => [...c, r.reply]);
     } catch (e: any) {
       notify('error', e.message);
-      setChat((c) => [...c, { id: `err${Date.now()}`, conversationId: '', from: id, fromName: 'Sistema', text: `⚠️ ${e.message}`, ts: Date.now(), simulated: false }]);
+      setChat((c) => [...c, { id: `err${Date.now()}`, conversationId: '', from: id, fromName: 'Sistema', text: e.message, ts: Date.now(), simulated: false }]);
     } finally { setBusy(false); }
   };
 
@@ -76,14 +77,14 @@ export function AgentPanel() {
   return (
     <Panel title={agent.name} side="right" onClose={() => useGame.getState().selectAgent(null)}>
       <div className="agent-head">
-        <div className="avatar" style={{ borderColor: color }}>
+        <div className="avatar">
           {agent.photo ? <img src={agent.photo} alt="" /> : <span>{agent.name.slice(0, 1).toUpperCase()}</span>}
         </div>
         <div>
           <div className="role">{agent.role}{room ? ` · ${room.name}` : ''}</div>
-          <div className="status" style={{ color }}>{STATUS_ICON[agent.status]} {STATUS_LABEL[agent.status]}</div>
+          <div className={`status tone-${tone}`}><Icon name={STATUS_ICON[agent.status]} size={14} />{STATUS_LABEL[agent.status]}</div>
           <div className="muted small">{agent.taskLabel || 'Sem tarefa no momento'}</div>
-          {agent.progress > 0 && agent.progress < 1 && <Meter value={agent.progress * 100} color={color} />}
+          {agent.progress > 0 && agent.progress < 1 && <Meter value={agent.progress * 100} />}
         </div>
       </div>
       <Tabs value={tab} onChange={setTab} items={tabs} />
@@ -91,10 +92,10 @@ export function AgentPanel() {
       {tab === 'info' && (
         <div className="stack">
           {agent.connection.provider === 'demo' && (
-            <div className="warn">Este agente está em <b>modo demonstração</b>: as respostas são roteirizadas, não vêm de uma IA real.</div>
+            <p className="note"><Icon name="info" size={14} />Agente fictício do modo demonstração: respostas roteirizadas, sem IA real.</p>
           )}
           <div className="grid2">
-            <div><span className="k">Energia</span><Meter value={agent.energy} color="#34d399" /></div>
+            <div><span className="k">Energia</span><Meter value={agent.energy} /></div>
             <div><span className="k">Produtividade</span><Meter value={agent.productivity} /></div>
             <div><span className="k">Humor</span><b>{MOOD[agent.mood]}</b></div>
             <div><span className="k">Tarefas concluídas</span><b>{agent.tasksDone}</b></div>
@@ -107,16 +108,16 @@ export function AgentPanel() {
             <span className="k">Responsabilidades e ferramentas</span>
             <div className="pills">
               {agent.duties.map((d) => <span key={d} className="pill">{DUTY_LABEL[d]}</span>)}
-              {agent.permissions.canUseWeb && <span className="pill alt">🌐 Feeds/Web</span>}
-              {agent.permissions.canPublish && <span className="pill alt">📤 Publica sem aprovação</span>}
-              {agent.permissions.canChatWithAgents && <span className="pill alt">💬 Fala com colegas</span>}
+              {agent.permissions.canUseWeb && <span className="pill alt"><Icon name="globe" size={12} />Feeds/Web</span>}
+              {agent.permissions.canPublish && <span className="pill alt"><Icon name="send" size={12} />Publica sem aprovação</span>}
+              {agent.permissions.canChatWithAgents && <span className="pill alt"><Icon name="message" size={12} />Fala com colegas</span>}
               {agent.duties.length === 0 && <span className="muted small">Nenhuma responsabilidade definida</span>}
             </div>
           </div>
           <div className="conn">
             <span className="k">Conexão</span>
             <div><b>{PROVIDER[agent.connection.provider]}</b>{agent.connection.model ? ` · ${agent.connection.model}` : ''}</div>
-            <div className={agent.health.ok ? 'ok' : 'bad'}>{agent.health.ok ? '● Conectado' : '● Sem conexão'} — {agent.health.detail || 'ainda não testado'}</div>
+            <div className={agent.health.ok ? 'ok' : 'bad'}><span className={`dot ${agent.health.ok ? 'on' : 'off'}`} />{agent.health.ok ? 'Conectado' : 'Sem conexão'} · {agent.health.detail || 'ainda não testado'}</div>
             {agent.health.checkedAt > 0 && <div className="muted small">Verificado em {fmtTime(agent.health.checkedAt)}</div>}
             {admin && <button className="btn sm" disabled={testing} onClick={test}>{testing ? 'Testando…' : 'Testar conexão'}</button>}
           </div>
@@ -127,7 +128,7 @@ export function AgentPanel() {
                 const o = useGame.getState().agents[other];
                 if (!o) return null;
                 const bond = bondLevel(agent, o);
-                return <div key={other} className="rel"><span>{BOND_ICON[bond]} {o.name} <small className="muted">· {BOND_LABEL[bond]}</small></span><Meter value={v} color={bond === 'partner' ? '#fb7185' : '#f472b6'} /></div>;
+                return <div key={other} className="rel"><span>{o.name} <small className="muted">· {BOND_LABEL[bond]}</small></span><Meter value={v} /></div>;
               })}
             </div>
           )}
@@ -136,12 +137,12 @@ export function AgentPanel() {
 
       {tab === 'chat' && (
         <div className="chat">
+          {chat.some((m) => m.simulated) && <p className="muted small">Respostas roteirizadas do modo demonstração.</p>}
           <div className="chat-log">
             {chat.length === 0 && <p className="muted">Envie uma mensagem para conversar diretamente com {agent.name}.</p>}
             {chat.map((m) => (
               <div key={m.id} className={`msg ${m.from === 'user' ? 'me' : ''}`}>
                 <div className="msg-body">{m.text}</div>
-                {m.simulated && <span className="sim">simulação</span>}
               </div>
             ))}
             {busy && <div className="msg"><div className="msg-body typing">digitando…</div></div>}
@@ -177,7 +178,7 @@ export function AgentPanel() {
         <div className="stack">
           {!detail ? <p className="muted">Carregando…</p> : detail.activities.length === 0 ? <p className="muted">Sem atividades registradas.</p>
             : detail.activities.map((a) => (
-              <div key={a.id} className="row-item"><span>{STATUS_ICON[a.status]}</span><div>{a.label || STATUS_LABEL[a.status]}<time>{fmtTime(a.ts)}</time></div></div>
+              <div key={a.id} className="row-item"><Icon name={STATUS_ICON[a.status]} size={14} className="row-ico" /><div>{a.label || STATUS_LABEL[a.status]}<time>{fmtTime(a.ts)}</time></div></div>
             ))}
         </div>
       )}
@@ -187,7 +188,7 @@ export function AgentPanel() {
           {!detail ? <p className="muted">Carregando…</p> : detail.conversations.length === 0 ? <p className="muted">Nenhuma conversa ainda.</p>
             : detail.conversations.map((c) => (
               <button key={c.id} className="row-item click" onClick={() => { sessionStorage.setItem('vao_conv', c.id); useGame.setState({ panel: 'talks', selectedAgent: null }); }}>
-                <span>{c.kind === 'meeting' ? '👥' : c.kind === 'agents' ? '💬' : '🧑'}</span>
+                <Icon name={CONV_ICON[c.kind]} size={14} className="row-ico" />
                 <div>{c.title}<time>{fmtTime(c.startedAt)}{c.active ? ' · ao vivo' : ''}</time></div>
               </button>
             ))}
@@ -197,7 +198,7 @@ export function AgentPanel() {
 
       {tab === 'config' && admin && (
         <div className="stack">
-          <button className="btn" onClick={() => useGame.setState({ editingAgent: id, panel: 'hire', selectedAgent: null })}>✏️ Editar agente, aparência e conexão</button>
+          <button className="btn" onClick={() => useGame.setState({ editingAgent: id, panel: 'hire', selectedAgent: null })}><Icon name="pen" size={14} />Editar agente, aparência e conexão</button>
           <button className="btn danger" onClick={remove}>Remover do escritório</button>
         </div>
       )}

@@ -1,6 +1,6 @@
 // Modo demonstração: deixa o escritório vivo sem nenhuma chave de API.
 // - seedDemoAgents: cria agentes fictícios (provedor 'demo') no primeiro escritório, só quando o banco está vazio.
-// - startDemoWork: agentes 'demo' ociosos recebem tarefas roteirizadas, sempre marcadas com [DEMO].
+// - startDemoWork: agentes 'demo' ociosos recebem tarefas roteirizadas (a interface sinaliza o modo pelo provider 'demo').
 // Desligue com DEMO_AGENTS=0 (não cria os agentes) e DEMO_ACTIVITY=0 (não roteiriza tarefas).
 import type { Agent, AgentStatus, Appearance, Duty, RoomType } from '../../../shared/types.ts';
 import { agentsRepo, officesRepo } from '../db/repos.ts';
@@ -77,7 +77,7 @@ function runTask(a: Agent): void {
   const byRole = TASKS_BY_ROLE.find(([re]) => re.test(a.role))?.[1];
   const task = pick(byRole || (type && TASKS[type]) || TASKS.default);
   const steps = 6 + Math.floor(Math.random() * 6); // 30 a 55 s
-  setState(a, { status: pick(STATUSES), taskLabel: `[DEMO] ${task}`, progress: 0, location: { kind: 'desk' } });
+  setState(a, { status: pick(STATUSES), taskLabel: task, progress: 0, location: { kind: 'desk' } });
   let step = 0;
   const timer = setInterval(() => {
     const live = getAgent(a.id);

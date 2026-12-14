@@ -1,4 +1,5 @@
-// Modo demonstração: NÃO usa IA. Respostas roteirizadas, sempre marcadas como simuladas.
+// Modo demonstração: NÃO usa IA. Respostas roteirizadas, sempre com simulated: true (a interface sinaliza).
+// Conteúdo da redação leva também a etiqueta no texto, porque pode sair do escritório (publicação).
 import type { Adapter, AdapterContext } from './base.ts';
 import { healthOk } from './base.ts';
 
@@ -18,7 +19,8 @@ const TALK = [
 ];
 
 export function demoAdapter(ctx: AdapterContext): Adapter {
-  let n = 0;
+  // começa em ponto diferente por agente para dois agentes não repetirem a mesma fala em sequência
+  let n = Math.floor(Math.random() * TALK.length);
   return {
     async health() { return healthOk('Modo demonstração (sem IA real)'); },
     async chat(_system, _messages, hint) {
@@ -39,11 +41,11 @@ export function demoAdapter(ctx: AdapterContext): Adapter {
         case 'prepare':
           text = `${TAG} ${title} — leia a matéria completa. #demo #noticias`; break;
         case 'summary':
-          text = `${TAG} Resumo roteirizado da conversa.`; break;
+          text = 'Resumo roteirizado da conversa.'; break;
         case 'talk':
-          text = `${TAG} ${TALK[n++ % TALK.length]}`; break;
+          text = TALK[n++ % TALK.length]; break;
         default:
-          text = `${TAG} ${CHAT[n++ % CHAT.length]}`;
+          text = CHAT[n++ % CHAT.length];
       }
       return { text, simulated: true };
     },

@@ -4,6 +4,7 @@ import { STAGE_LABEL, STATUS_LABEL } from '../../../shared/types.ts';
 import { api } from '../game/api.ts';
 import { useGame } from '../game/store.ts';
 import { Meter, Panel, Tabs, fmtTime } from './common.tsx';
+import { Icon } from './icons.tsx';
 
 type Tab = 'queue' | 'approval' | 'calendar' | 'platforms' | 'report';
 const PLATFORM_LABEL: Record<Platform, string> = { internal: 'Arquivo interno', site: 'Site próprio', facebook: 'Facebook', instagram: 'Instagram' };
@@ -19,7 +20,7 @@ function StoryCard({ s, onOpen }: { s: Story; onOpen: () => void }) {
         <span className={`pill st-${s.stage}`}>{STAGE_LABEL[s.stage]}</span>
       </div>
       {idx >= 0 && <div className="flow">{FLOW.map((st, i) => <i key={st} className={i < idx ? 'done' : i === idx ? 'cur' : ''} title={STAGE_LABEL[st]} />)}</div>}
-      {s.waitingFor && <div className="bad small">⏸ {s.waitingFor}</div>}
+      {s.waitingFor && <div className="bad small inline-ico"><Icon name="pause" size={13} />{s.waitingFor}</div>}
       <div className="muted small">{s.sourceName || 'sem fonte'} · {fmtTime(s.updatedAt)}{s.simulated ? ' · contém etapas simuladas' : ''}</div>
     </button>
   );
@@ -43,9 +44,9 @@ function StoryDetail({ s, platforms, onBack }: { s: Story; platforms: PlatformSt
   const save = () => api('PATCH', `/stories/${s.id}`, { title, body, caption });
   return (
     <div className="stack">
-      <button className="btn sm" onClick={onBack}>← Voltar</button>
+      <button className="btn sm self-start" onClick={onBack}><Icon name="back" size={14} />Voltar</button>
       {s.simulated && <div className="warn">Esta matéria contém etapas feitas por agentes em <b>modo demonstração</b>. O texto não foi produzido por IA real.</div>}
-      {s.waitingFor && <div className="warn">⏸ {s.waitingFor}</div>}
+      {s.waitingFor && <div className="warn inline-ico"><Icon name="pause" size={14} />{s.waitingFor}</div>}
       {s.imageUrl && <img className="story-img" src={s.imageUrl} alt="" />}
       <label className="field"><span className="field-label">Título</span><input value={title} onChange={(e) => setTitle(e.target.value)} disabled={!canDecide} /></label>
       <label className="field"><span className="field-label">Matéria</span><textarea rows={9} value={body} onChange={(e) => setBody(e.target.value)} disabled={!canDecide} /></label>
@@ -60,7 +61,7 @@ function StoryDetail({ s, platforms, onBack }: { s: Story; platforms: PlatformSt
               <button key={p.platform} className={`pill toggle ${targets.includes(p.platform) ? 'on' : ''}`} disabled={!p.configured}
                 title={p.configured ? '' : `Falta configurar: ${p.missing.join(', ')}`}
                 onClick={() => setTargets((t) => (t.includes(p.platform) ? t.filter((x) => x !== p.platform) : [...t, p.platform]))}>
-                {PLATFORM_LABEL[p.platform]}{!p.configured && ' 🔒'}
+                {!p.configured && <Icon name="lock" size={12} />}{PLATFORM_LABEL[p.platform]}
               </button>
             ))}
           </div>
@@ -79,13 +80,13 @@ function StoryDetail({ s, platforms, onBack }: { s: Story; platforms: PlatformSt
 
       {s.results.length > 0 && (
         <div><span className="k">Resultado da publicação</span>
-          {s.results.map((r, i) => <div key={i} className={r.ok ? 'ok' : 'bad'}>{r.ok ? '✓' : '✕'} {PLATFORM_LABEL[r.platform]} — {r.detail} <span className="muted small">{fmtTime(r.ts)}</span></div>)}
+          {s.results.map((r, i) => <div key={i} className={`inline-ico ${r.ok ? 'ok' : 'bad'}`}><Icon name={r.ok ? 'check' : 'x'} size={14} />{PLATFORM_LABEL[r.platform]} — {r.detail} <span className="muted small">{fmtTime(r.ts)}</span></div>)}
         </div>
       )}
       <div><span className="k">Linha de produção</span>
         {s.steps.map((st, i) => (
           <details key={i} className="step">
-            <summary><b>{STAGE_LABEL[st.stage]}</b> · {st.agentName}{st.simulated && <span className="sim">simulação</span>}<time>{fmtTime(st.ts)}</time></summary>
+            <summary><b>{STAGE_LABEL[st.stage]}</b> · {st.agentName}{st.simulated && <span className="muted"> · roteirizada</span>}<time>{fmtTime(st.ts)}</time></summary>
             <pre>{st.output}</pre>
           </details>
         ))}
@@ -128,7 +129,7 @@ export function NewsPanel() {
   });
 
   return (
-    <Panel title="Redação" icon="📰" wide onClose={() => setPanel(null)}>
+    <Panel title="Redação" icon="newspaper" wide onClose={() => setPanel(null)}>
       {current ? <StoryDetail s={current} platforms={platforms} onBack={() => setOpen(null)} /> : (
         <>
           <Tabs value={tab} onChange={setTab} items={[['queue', 'Fila'], ['approval', `Aprovação${approval.length ? ` (${approval.length})` : ''}`], ['calendar', 'Calendário'], ['platforms', 'Plataformas'], ['report', 'Relatórios']]} />
@@ -164,7 +165,7 @@ export function NewsPanel() {
             <div className="stack">
               {platforms.map((p) => (
                 <div key={p.platform} className="row-item">
-                  <span>{p.configured ? '🟢' : '🔒'}</span>
+                  <Icon name={p.configured ? 'checkCircle' : 'lock'} size={16} className={`row-ico ${p.configured ? 'ok' : ''}`} />
                   <div><b>{PLATFORM_LABEL[p.platform]}</b>
                     {p.configured ? <div className="ok">Configurada</div> : <div className="bad">Falta definir no <code>server/.env</code>: {p.missing.map((m) => <code key={m}>{m}</code>)}</div>}
                   </div>
@@ -188,7 +189,7 @@ export function NewsPanel() {
                   {report.agents.length === 0 && <p className="muted">Nenhum agente.</p>}
                   <span className="k">Erros recentes</span>
                   {report.errors.length === 0 && <p className="muted">Nenhum erro registrado.</p>}
-                  {report.errors.map((e) => <div key={e.id} className="row-item"><span>⚠️</span><div><b>{e.scope}</b> {e.message}<time>{fmtTime(e.ts)}</time></div></div>)}
+                  {report.errors.map((e) => <div key={e.id} className="row-item"><Icon name="alert" size={16} className="row-ico" /><div><b>{e.scope}</b> {e.message}<time>{fmtTime(e.ts)}</time></div></div>)}
                 </>
               )}
             </div>

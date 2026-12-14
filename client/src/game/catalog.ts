@@ -2,7 +2,6 @@ import type { FurnitureType, RoomType, Furniture } from '../../../shared/types.t
 
 export interface FurnitureDef {
   label: string;
-  icon: string;
   w: number; // pegada em tiles (rot 0)
   d: number;
   blocks: boolean; // bloqueia caminho
@@ -11,35 +10,35 @@ export interface FurnitureDef {
 }
 
 export const CATALOG: Record<FurnitureType, FurnitureDef> = {
-  desk: { label: 'Mesa de trabalho', icon: '🖥️', w: 2, d: 1, blocks: true, seats: [{ x: 0, z: 0.85, kind: 'work' }] },
-  editing_station: { label: 'Ilha de edição', icon: '🎞️', w: 2, d: 1, blocks: true, seats: [{ x: 0, z: 0.85, kind: 'work' }] },
-  reception_desk: { label: 'Balcão de recepção', icon: '🛎️', w: 3, d: 1, blocks: true, seats: [{ x: 0, z: -0.85, kind: 'work' }] },
-  chair: { label: 'Cadeira', icon: '🪑', w: 1, d: 1, blocks: false, seats: [{ x: 0, z: 0, kind: 'rest' }] },
-  sofa: { label: 'Sofá', icon: '🛋️', w: 2, d: 1, blocks: false, seats: [{ x: -0.45, z: 0.1, kind: 'rest' }, { x: 0.45, z: 0.1, kind: 'rest' }] },
-  bed_pod: { label: 'Cápsula de descanso', icon: '🛏️', w: 1, d: 2, blocks: false, seats: [{ x: 0, z: 0, kind: 'rest' }] },
+  desk: { label: 'Mesa de trabalho', w: 2, d: 1, blocks: true, seats: [{ x: 0, z: 0.85, kind: 'work' }] },
+  editing_station: { label: 'Ilha de edição', w: 2, d: 1, blocks: true, seats: [{ x: 0, z: 0.85, kind: 'work' }] },
+  reception_desk: { label: 'Balcão de recepção', w: 3, d: 1, blocks: true, seats: [{ x: 0, z: -0.85, kind: 'work' }] },
+  chair: { label: 'Cadeira', w: 1, d: 1, blocks: false, seats: [{ x: 0, z: 0, kind: 'rest' }] },
+  sofa: { label: 'Sofá', w: 2, d: 1, blocks: false, seats: [{ x: -0.45, z: 0.1, kind: 'rest' }, { x: 0.45, z: 0.1, kind: 'rest' }] },
+  bed_pod: { label: 'Cápsula de descanso', w: 1, d: 2, blocks: false, seats: [{ x: 0, z: 0, kind: 'rest' }] },
   meeting_table: {
-    label: 'Mesa de reunião', icon: '👥', w: 4, d: 1, blocks: true,
+    label: 'Mesa de reunião', w: 4, d: 1, blocks: true,
     seats: [-1.3, 0, 1.3].flatMap((x) => [{ x, z: -1.35, kind: 'meeting' as const }, { x, z: 1.35, kind: 'meeting' as const }]),
   },
-  table: { label: 'Mesa redonda', icon: '⚪', w: 1, d: 1, blocks: true },
-  plant: { label: 'Planta', icon: '🪴', w: 1, d: 1, blocks: true },
-  coffee_machine: { label: 'Máquina de café', icon: '☕', w: 2, d: 1, blocks: true },
-  vending: { label: 'Máquina de snacks', icon: '🥤', w: 1, d: 1, blocks: true },
-  server_rack: { label: 'Rack de servidor', icon: '🗄️', w: 1, d: 1, blocks: true },
-  camera: { label: 'Câmera de estúdio', icon: '🎥', w: 1, d: 1, blocks: true },
-  tv: { label: 'Telão', icon: '📺', w: 2, d: 1, blocks: false },
-  bookshelf: { label: 'Estante', icon: '📚', w: 2, d: 1, blocks: true },
-  neon_sign: { label: 'Letreiro neon', icon: '💡', w: 2, d: 1, blocks: false },
-  arcade: { label: 'Fliperama', icon: '🕹️', w: 1, d: 1, blocks: true },
-  lamp: { label: 'Luminária', icon: '🏮', w: 1, d: 1, blocks: true },
-  rug: { label: 'Tapete', icon: '🟪', w: 3, d: 2, blocks: false },
-  whiteboard: { label: 'Quadro branco', icon: '📋', w: 2, d: 1, blocks: false },
-  elevator: { label: 'Elevador', icon: '🛗', w: 2, d: 1, blocks: true },
-  toilet: { label: 'Cabine de banheiro', icon: '🚽', w: 1, d: 1, blocks: true },
-  sink: { label: 'Pia com espelho', icon: '🚰', w: 2, d: 1, blocks: true },
-  fridge: { label: 'Geladeira', icon: '🧊', w: 1, d: 1, blocks: true },
-  kitchen_counter: { label: 'Bancada de cozinha', icon: '🍳', w: 3, d: 1, blocks: true },
-  water_cooler: { label: 'Bebedouro', icon: '💧', w: 1, d: 1, blocks: true },
+  table: { label: 'Mesa redonda', w: 1, d: 1, blocks: true },
+  plant: { label: 'Planta', w: 1, d: 1, blocks: true },
+  coffee_machine: { label: 'Máquina de café', w: 2, d: 1, blocks: true },
+  vending: { label: 'Máquina de snacks', w: 1, d: 1, blocks: true },
+  server_rack: { label: 'Rack de servidor', w: 1, d: 1, blocks: true },
+  camera: { label: 'Câmera de estúdio', w: 1, d: 1, blocks: true },
+  tv: { label: 'Telão', w: 2, d: 1, blocks: false },
+  bookshelf: { label: 'Estante', w: 2, d: 1, blocks: true },
+  neon_sign: { label: 'Letreiro neon', w: 2, d: 1, blocks: false },
+  arcade: { label: 'Fliperama', w: 1, d: 1, blocks: true },
+  lamp: { label: 'Luminária', w: 1, d: 1, blocks: true },
+  rug: { label: 'Tapete', w: 3, d: 2, blocks: false },
+  whiteboard: { label: 'Quadro branco', w: 2, d: 1, blocks: false },
+  elevator: { label: 'Elevador', w: 2, d: 1, blocks: true },
+  toilet: { label: 'Cabine de banheiro', w: 1, d: 1, blocks: true },
+  sink: { label: 'Pia com espelho', w: 2, d: 1, blocks: true },
+  fridge: { label: 'Geladeira', w: 1, d: 1, blocks: true },
+  kitchen_counter: { label: 'Bancada de cozinha', w: 3, d: 1, blocks: true },
+  water_cooler: { label: 'Bebedouro', w: 1, d: 1, blocks: true },
 };
 
 export interface FloorDef { label: string; a: string; b: string; pattern: 'solid' | 'checker' | 'grid' | 'planks' | 'marble' }
@@ -56,26 +55,26 @@ export const FLOORS: Record<string, FloorDef> = {
   concrete: { label: 'Concreto', a: '#2a2a30', b: '#313138', pattern: 'solid' },
 };
 
-export const ROOM_TYPES: Record<RoomType, { label: string; icon: string; floor: string; light: string }> = {
-  dev: { label: 'Desenvolvimento', icon: '💻', floor: 'tech_grid', light: '#22d3ee' },
-  ai: { label: 'Laboratório de IA', icon: '🧠', floor: 'carpet_purple', light: '#f5b942' },
-  design: { label: 'Produto & Design', icon: '🎨', floor: 'carpet_dark', light: '#f472b6' },
-  reception: { label: 'Recepção', icon: '🛎️', floor: 'marble', light: '#f5b942' },
-  newsroom: { label: 'Redação', icon: '📰', floor: 'carpet_purple', light: '#f5b942' },
-  tech: { label: 'Tecnologia', icon: '🖥️', floor: 'tech_grid', light: '#22d3ee' },
-  studio: { label: 'Estúdio', icon: '🎙️', floor: 'studio', light: '#ef4444' },
-  sports: { label: 'Esportes', icon: '⚽', floor: 'carpet_dark', light: '#f97316' },
-  entertainment: { label: 'Entretenimento', icon: '🎬', floor: 'carpet_dark', light: '#ec4899' },
-  economy: { label: 'Economia', icon: '📈', floor: 'carpet_dark', light: '#34d399' },
-  meeting: { label: 'Reuniões', icon: '👥', floor: 'wood_dark', light: '#fde68a' },
-  editing: { label: 'Edição', icon: '🎞️', floor: 'carpet_purple', light: '#f472b6' },
-  cafeteria: { label: 'Cafeteria', icon: '☕', floor: 'wood_light', light: '#fbbf24' },
-  lounge: { label: 'Descanso', icon: '🛋️', floor: 'wood_dark', light: '#94a3b8' },
-  servers: { label: 'Servidores', icon: '🗄️', floor: 'metal', light: '#3b82f6' },
-  elevator: { label: 'Hall dos elevadores', icon: '🛗', floor: 'marble', light: '#93c5fd' },
-  restroom: { label: 'Banheiros', icon: '🚻', floor: 'tile', light: '#38bdf8' },
-  kitchen: { label: 'Copa e cozinha', icon: '🍽️', floor: 'wood_light', light: '#fbbf24' },
-  generic: { label: 'Sala livre', icon: '⬛', floor: 'concrete', light: '#f5b942' },
+export const ROOM_TYPES: Record<RoomType, { label: string; floor: string; light: string }> = {
+  dev: { label: 'Desenvolvimento', floor: 'tech_grid', light: '#22d3ee' },
+  ai: { label: 'Laboratório de IA', floor: 'carpet_purple', light: '#f5b942' },
+  design: { label: 'Produto & Design', floor: 'carpet_dark', light: '#f472b6' },
+  reception: { label: 'Recepção', floor: 'marble', light: '#f5b942' },
+  newsroom: { label: 'Redação', floor: 'carpet_purple', light: '#f5b942' },
+  tech: { label: 'Tecnologia', floor: 'tech_grid', light: '#22d3ee' },
+  studio: { label: 'Estúdio', floor: 'studio', light: '#ef4444' },
+  sports: { label: 'Esportes', floor: 'carpet_dark', light: '#f97316' },
+  entertainment: { label: 'Entretenimento', floor: 'carpet_dark', light: '#ec4899' },
+  economy: { label: 'Economia', floor: 'carpet_dark', light: '#34d399' },
+  meeting: { label: 'Reuniões', floor: 'wood_dark', light: '#fde68a' },
+  editing: { label: 'Edição', floor: 'carpet_purple', light: '#f472b6' },
+  cafeteria: { label: 'Cafeteria', floor: 'wood_light', light: '#fbbf24' },
+  lounge: { label: 'Descanso', floor: 'wood_dark', light: '#94a3b8' },
+  servers: { label: 'Servidores', floor: 'metal', light: '#3b82f6' },
+  elevator: { label: 'Hall dos elevadores', floor: 'marble', light: '#93c5fd' },
+  restroom: { label: 'Banheiros', floor: 'tile', light: '#38bdf8' },
+  kitchen: { label: 'Copa e cozinha', floor: 'wood_light', light: '#fbbf24' },
+  generic: { label: 'Sala livre', floor: 'concrete', light: '#f5b942' },
 };
 
 /** Rotaciona um deslocamento local (rot em passos de 90°). */

@@ -74,7 +74,7 @@ export function addAffinity(a: Agent, b: Agent, gain: number): void {
   touch(a, true);
   touch(b, true);
   if (after !== before && after !== 'colleague') {
-    notify(a.officeId, 'info', after === 'partner' ? `💕 ${a.name} e ${b.name} estão namorando.` : `${a.name} e ${b.name} agora são ${BOND_LABEL[after]}.`);
+    notify(a.officeId, 'info', after === 'partner' ? `${a.name} e ${b.name} estão namorando.` : `${a.name} e ${b.name} agora são ${BOND_LABEL[after]}.`);
   }
 }
 

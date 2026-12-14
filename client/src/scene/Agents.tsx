@@ -8,11 +8,9 @@ import { useGame } from '../game/store.ts';
 import { assignSpots, buildGrid, findPath, type NavGrid, type Spot } from '../game/nav.ts';
 import { Character, type Anim, type Pose } from './Character.tsx';
 import { Cyl } from './prims.tsx';
+import { Icon, STATUS_ICON, statusTone } from '../ui/icons.tsx';
 
-export const STATUS_ICON: Record<AgentStatus, string> = {
-  working: '⚙️', researching: '🔎', writing: '✍️', reviewing: '📝', publishing: '📤', talking: '💬',
-  meeting: '👥', resting: '☕', idle: '⏳', problem: '⚠️', offline: '💤',
-};
+/** Cor do anel no chão, sob o personagem (cena 3D). */
 export const STATUS_COLOR: Record<AgentStatus, string> = {
   working: '#f5b942', researching: '#22d3ee', writing: '#f5b942', reviewing: '#f472b6', publishing: '#34d399',
   talking: '#fbbf24', meeting: '#fde68a', resting: '#94a3b8', idle: '#9ca3af', problem: '#ef4444', offline: '#4b5563',
@@ -44,20 +42,18 @@ function Indicator({ agent, selected }: { agent: Agent; selected: boolean }) {
   const lift = ([...agent.id].reduce((n, ch) => n + ch.charCodeAt(0), 0) % 3) * 34;
   const rooms = useGame((s) => s.office?.layout.rooms) ?? [];
   const dating = useGame((s) => Object.keys(agent.relationships).some((id) => s.agents[id] && bondLevel(agent, s.agents[id]) === 'partner'));
-  const color = STATUS_COLOR[agent.status];
   return (
     <Html portal={tagLayer as React.RefObject<HTMLElement>} position={[0, 2.15, 0]} center zIndexRange={[20, 0]} style={{ pointerEvents: 'none' }}>
       <div className="tag-wrap">
         {showBubble && <div className="bubble-wrap" style={{ marginBottom: lift }}><div className="bubble">{bubble.text}</div></div>}
-        <div className={`tag ${selected ? 'sel' : ''}`} style={{ borderColor: color }}>
-          <span className="tag-ico">{STATUS_ICON[agent.status]}</span>
+        <div className={`tag tone-${statusTone(agent.status)} ${selected ? 'sel' : ''}`}>
+          <Icon name={STATUS_ICON[agent.status]} size={12} className="tag-ico" />
           <span className="tag-name">{agent.name}</span>
-          {dating && <span title="Namorando">💕</span>}
-          {agent.connection.provider === 'demo' && <span className="tag-demo">DEMO</span>}
+          {dating && <Icon name="heart" size={11} className="tag-heart" title="Namorando" />}
         </div>
         {selected && <div className="tag-task">{activityLabel(agent, rooms)}</div>}
         {agent.progress > 0 && agent.progress < 1 && (
-          <div className="tag-bar"><i style={{ width: `${agent.progress * 100}%`, background: color }} /></div>
+          <div className="tag-bar"><i style={{ width: `${agent.progress * 100}%` }} /></div>
         )}
       </div>
     </Html>

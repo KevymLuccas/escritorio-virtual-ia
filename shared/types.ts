@@ -346,7 +346,6 @@ export const maxAgentsForLevel = (_level: number) => 200;
 // ---------- Vínculos entre agentes ----------
 export type Bond = 'colleague' | 'friend' | 'close' | 'partner';
 export const BOND_LABEL: Record<Bond, string> = { colleague: 'colegas', friend: 'amigos', close: 'grandes amigos', partner: 'namorando' };
-export const BOND_ICON: Record<Bond, string> = { colleague: '🤝', friend: '😊', close: '🤗', partner: '💕' };
 const affinity = (a: Pick<Agent, 'relationships'>, id: string): number => a.relationships[id] ?? 0;
 const favorite = (a: Pick<Agent, 'relationships'>): string | null =>
   Object.entries(a.relationships).sort((x, y) => (y[1] - x[1]) || x[0].localeCompare(y[0]))[0]?.[0] ?? null;

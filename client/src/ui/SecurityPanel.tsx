@@ -3,20 +3,21 @@ import type { SecurityEvent, SecurityReport } from '../../../shared/types.ts';
 import { api } from '../game/api.ts';
 import { useGame } from '../game/store.ts';
 import { Panel, Tabs, fmtTime } from './common.tsx';
+import { Icon, type IconName } from './icons.tsx';
 
 type Tab = 'status' | 'agents' | 'events';
 type Level = 'ok' | 'warn' | 'bad';
-const LEVEL_ICON: Record<Level, string> = { ok: '✅', warn: '⚠️', bad: '⛔' };
+const LEVEL_ICON: Record<Level, IconName> = { ok: 'checkCircle', warn: 'alert', bad: 'xCircle' };
 
-const EVENT: Record<SecurityEvent['kind'], { icon: string; level: Level }> = {
-  login_ok: { icon: '🔓', level: 'ok' },
-  login_failed: { icon: '🔒', level: 'warn' },
-  login_blocked: { icon: '⛔', level: 'bad' },
-  ingest_denied: { icon: '🚫', level: 'warn' },
-  ingest_rate_limited: { icon: '🚦', level: 'warn' },
-  viewers_revoked: { icon: '✂️', level: 'ok' },
-  admins_revoked: { icon: '✂️', level: 'ok' },
-  ingest_rotated: { icon: '🔁', level: 'ok' },
+const EVENT: Record<SecurityEvent['kind'], { icon: IconName; level: Level }> = {
+  login_ok: { icon: 'unlock', level: 'ok' },
+  login_failed: { icon: 'lock', level: 'warn' },
+  login_blocked: { icon: 'ban', level: 'bad' },
+  ingest_denied: { icon: 'ban', level: 'warn' },
+  ingest_rate_limited: { icon: 'gauge', level: 'warn' },
+  viewers_revoked: { icon: 'logout', level: 'ok' },
+  admins_revoked: { icon: 'logout', level: 'ok' },
+  ingest_rotated: { icon: 'refresh', level: 'ok' },
 };
 
 const PROVIDER: Record<string, string> = {
@@ -26,7 +27,7 @@ const PROVIDER: Record<string, string> = {
 function Check({ level, title, children, action }: { level: Level; title: string; children: ReactNode; action?: ReactNode }) {
   return (
     <div className={`row-item sec-${level}`}>
-      <span>{LEVEL_ICON[level]}</span>
+      <Icon name={LEVEL_ICON[level]} size={16} className="row-ico" />
       <div><b>{title}</b><div className="muted small">{children}</div></div>
       {action}
     </div>
@@ -71,7 +72,7 @@ export function SecurityPanel() {
   const denied = report?.events.filter((e) => EVENT[e.kind].level !== 'ok').length ?? 0;
 
   return (
-    <Panel title="Segurança" icon="🛡️" wide onClose={() => setPanel(null)}>
+    <Panel title="Segurança" icon="shield" wide onClose={() => setPanel(null)}>
       <Tabs value={tab} onChange={setTab} items={[['status', 'Proteção'], ['agents', `Agentes${unhealthy.length ? ` (${unhealthy.length})` : ''}`], ['events', `Registro${denied ? ` (${denied})` : ''}`]]} />
       {error && <p className="bad">Não foi possível ler o estado de segurança: {error}</p>}
       {!report && !error && <p className="muted">Carregando…</p>}
@@ -124,7 +125,7 @@ export function SecurityPanel() {
                   : c.secretEnv ? `credencial na variável de ambiente ${c.secretEnv}` : 'sem credencial';
             return (
               <button key={a.id} className={`row-item click sec-${level}`} onClick={() => useGame.getState().selectAgent(a.id)}>
-                <span>{LEVEL_ICON[level]}</span>
+                <Icon name={LEVEL_ICON[level]} size={16} className="row-ico" />
                 <div>
                   <b>{a.name}</b> <span className="pill">{PROVIDER[c.provider] ?? c.provider}</span>
                   <div className="muted small">{a.health.detail || (a.health.ok ? 'Conexão em ordem.' : 'Sem conexão.')}</div>
@@ -143,7 +144,7 @@ export function SecurityPanel() {
           {report.events.length === 0 && <p className="muted">Nenhum evento de acesso registrado desde o início.</p>}
           {report.events.map((e, i) => (
             <div key={`${e.ts}-${i}`} className={`row-item sec-${EVENT[e.kind].level}`}>
-              <span>{EVENT[e.kind].icon}</span>
+              <Icon name={EVENT[e.kind].icon} size={16} className="row-ico" />
               <div>{e.detail}</div>
               <time>{fmtTime(e.ts)}</time>
             </div>
@@ -151,7 +152,7 @@ export function SecurityPanel() {
           {report.errors.length > 0 && <h3>Erros recentes do escritório</h3>}
           {report.errors.map((e) => (
             <div key={e.id} className="row-item sec-bad">
-              <span>❗</span>
+              <Icon name="alertCircle" size={16} className="row-ico" />
               <div><b>{e.scope}</b><div className="muted small">{e.message}</div></div>
               <time>{fmtTime(e.ts)}</time>
             </div>

@@ -39,7 +39,7 @@ npm run demo      # compila o escritório 3D e sobe tudo em http://localhost:878
 
 Abra `http://localhost:8787`. Na primeira execução o servidor cria o escritório **Empresa Exemplo**
 com uma equipe fictícia (Ana · Atendimento, Leo · Desenvolvedor, Bia · Financeiro, Caio · DevOps e
-Duda · Pesquisa de IA) que pega tarefas roteirizadas, marcadas como `[DEMO]`, e circula pelas salas.
+Duda · Pesquisa de IA) que pega tarefas roteirizadas e circula pelas salas. Um selo no topo da tela indica que é modo demonstração.
 
 | Variável | Padrão | Efeito |
 |---|---|---|
@@ -79,7 +79,7 @@ Cadastre um agente em **Ajustes → Cadastrar agente manualmente** e escolha com
 | **Ollama** | Modelos rodando na sua máquina, sem custo de API | O escritório chama o Ollama local |
 | **Webhook** | Você já tem um endpoint que responde mensagens | O escritório **envia tarefas** e mostra a resposta |
 | **Externo** (`external`) | O agente já trabalha em outro sistema (n8n, scripts, filas…) | O agente **reporta** o que faz via `POST /api/ingest` |
-| **Demonstração** | Só testar a tela | Respostas roteirizadas, marcadas como SIMULAÇÃO |
+| **Demonstração** | Só testar a tela | Respostas roteirizadas, sinalizadas como demonstração |
 
 As chaves de API ficam em variáveis de ambiente (ex.: `ANTHROPIC_API_KEY`) e o agente guarda só o
 **nome** da variável; credenciais digitadas na tela são cifradas com `SECRET_KEY`.
